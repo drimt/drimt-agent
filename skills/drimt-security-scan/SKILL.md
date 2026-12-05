@@ -5,7 +5,7 @@ description: Detects security risk in infrastructure and code (Terraform, CloudF
 
 # Drimt security risk scan
 
-A zero-dependency scanner (Python 3.9+ standard library) lives in `scripts/`. It runs a built-in ruleset and, when installed, also orchestrates Trivy, Checkov, Semgrep and Gitleaks, normalizing everything into one framework-mapped, severity-ranked report (Markdown, JSON, SARIF).
+A zero-dependency scanner (Python 3.10+ standard library) lives in `scripts/`. It runs a built-in ruleset and, when installed, also orchestrates Trivy, Checkov, Semgrep and Gitleaks, normalizing everything into one framework-mapped, severity-ranked report (Markdown, JSON, SARIF).
 
 All paths below are relative to this skill's directory (the folder containing this `SKILL.md`). When installed as a Claude Code plugin this is `${CLAUDE_PLUGIN_ROOT}/skills/drimt-security-scan`; when copied manually it is `~/.claude/skills/drimt-security-scan`.
 

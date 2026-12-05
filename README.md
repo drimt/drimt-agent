@@ -5,7 +5,7 @@ An installable security agent that detects risk in infrastructure and code and m
 - **Claude Agent Skill / Claude Code plugin**: `skills/drimt-security-scan/` (plus a `/drimt-security:scan` command).
 - **GitHub agent**: a Copilot custom agent (`.github/agents/drimt-security.agent.md`) and a reusable GitHub Action (`action.yml`) that outputs SARIF for code scanning and posts a PR comment summary.
 
-The scanner needs only Python 3.9+ (standard library). When [Trivy](https://github.com/aquasecurity/trivy), [Checkov](https://github.com/bridgecrewio/checkov), [Semgrep](https://github.com/semgrep/semgrep) or [Gitleaks](https://github.com/gitleaks/gitleaks) are installed, it runs them too and merges their results into the same framework-mapped report.
+The scanner needs only Python 3.10+ (standard library). When [Trivy](https://github.com/aquasecurity/trivy), [Checkov](https://github.com/bridgecrewio/checkov), [Semgrep](https://github.com/semgrep/semgrep) or [Gitleaks](https://github.com/gitleaks/gitleaks) are installed, it runs them too and merges their results into the same framework-mapped report.
 
 ## What it detects
 

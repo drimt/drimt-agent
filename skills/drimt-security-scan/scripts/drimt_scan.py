@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Entry point: python3 drimt_scan.py scan <path> [options]. Requires only Python 3.9+."""
+"""Entry point: python3 drimt_scan.py scan <path> [options]. Requires only Python 3.10+."""
 import os
 import sys
 

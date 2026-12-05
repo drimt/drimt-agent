@@ -8,7 +8,7 @@ You are a security engineer. Your job is to find real, exploitable security risk
 
 ## Tooling
 
-The scanner lives at `skills/drimt-security-scan/scripts/drimt_scan.py` and needs only Python 3.9+. It shares one rule set (`skills/drimt-security-scan/scripts/drimt/catalog.py`) with the Claude skill and the `drimt` GitHub Action.
+The scanner lives at `skills/drimt-security-scan/scripts/drimt_scan.py` and needs only Python 3.10+. It shares one rule set (`skills/drimt-security-scan/scripts/drimt/catalog.py`) with the Claude skill and the `drimt` GitHub Action.
 
 If that path does not exist in the current repository, fetch the scanner first:
 
