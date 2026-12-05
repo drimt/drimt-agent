@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (py${{ matrix.python }}, ${{ matrix.yaml }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12"]
+        yaml: [builtin-parser, pyyaml]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install test deps
+        env:
+          YAML_MODE: ${{ matrix.yaml }}
+        run: |
+          python -m pip install --quiet pytest
+          if [ "$YAML_MODE" = "pyyaml" ]; then python -m pip install --quiet pyyaml; fi
+      - name: Run tests
+        env:
+          DRIMT_PURE_YAML: ${{ matrix.yaml == 'builtin-parser' && '1' || '' }}
+        run: python -m pytest -q tests
+
+  self-scan:
+    name: drimt action on this repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Scan repository with the local action
+        id: drimt
+        uses: ./
+        with:
+          path: .
+          fail-on: high
+          upload-sarif: "false"
+          comment-on-pr: "true"
+          sarif-category: drimt-self
+
+  fixture-demo:
+    name: drimt action on vulnerable fixtures
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Scan intentionally vulnerable fixtures
+        id: drimt
+        uses: ./
+        with:
+          path: tests/fixtures/vulnerable
+          fail-on: none
+          osv: "false"
+          upload-sarif: "false"
+          comment-on-pr: "false"
+          sarif-category: drimt-fixtures
+      - name: Assert findings were produced
+        env:
+          CRITICAL: ${{ steps.drimt.outputs.critical }}
+          SARIF: ${{ steps.drimt.outputs.sarif-file }}
+        run: |
+          test "$CRITICAL" -gt 0
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['version']=='2.1.0' and d['runs'][0]['results']" "$SARIF"

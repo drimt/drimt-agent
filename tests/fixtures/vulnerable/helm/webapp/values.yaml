@@ -1,0 +1,7 @@
+image:
+  repository: myorg/webapp
+  tag: latest
+securityContext:
+  privileged: true
+  allowPrivilegeEscalation: true
+resources: {}
