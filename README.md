@@ -95,7 +95,7 @@ jobs:
   drimt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       # Optional: add established scanners; drimt picks them up automatically.
       # - uses: aquasecurity/setup-trivy@<sha>
       - uses: drimt/drimt-agent@main   # pin to a release tag or commit SHA once tagged

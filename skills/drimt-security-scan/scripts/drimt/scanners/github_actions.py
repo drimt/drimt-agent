@@ -12,7 +12,7 @@ UNTRUSTED = re.compile(
     r"|head_commit\.(?:message|author\.(?:email|name))|discussion\.(?:title|body)|workflow_run\.(?:head_branch|head_commit\.message))"
     r"|github\.head_ref|inputs\.[\w\-]+)\s*\}\}")
 PR_HEAD_REF = re.compile(r"github\.event\.pull_request\.head\.(sha|ref)|github\.head_ref|refs/pull/")
-SHA = re.compile(r"^[0-9a-f]{40}$")
+SHA = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")  # SHA-1 or SHA-256 object ids
 TRUSTED_OWNERS = ("actions/", "github/")
 
 

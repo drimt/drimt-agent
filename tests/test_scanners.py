@@ -157,6 +157,13 @@ class DynamicSecretsTest(unittest.TestCase):
         result = run_scan(self.dir, Options(external="none"))
         self.assertIn("DOCKER-ADD-INSTEAD-OF-COPY", {f.rule_id for f in result["findings"]})
 
+    def test_action_pins_accept_sha1_and_sha256(self):
+        self.write(".github/workflows/w.yml",
+                   "on: push\npermissions: {contents: read}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n"
+                   f"      - uses: org/a@{'a' * 40}\n      - uses: org/b@{'b' * 64}\n      - uses: org/c@v2\n")
+        hits = [f for f in run_scan(self.dir, Options(external="none"))["findings"] if f.rule_id == "GHA-UNPINNED-ACTION"]
+        self.assertEqual([f.line for f in hits], [9])
+
     def test_single_file_target(self):
         self.write("Dockerfile", "FROM ubuntu\n")
         result = run_scan(os.path.join(self.dir, "Dockerfile"), Options(external="none"))
