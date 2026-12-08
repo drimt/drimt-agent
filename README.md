@@ -66,7 +66,7 @@ This installs the `drimt-security-scan` skill (Claude uses it automatically for 
 ### Copy the skill
 
 ```bash
-git clone https://github.com/drimt/drimt-agent
+git clone --branch v1 https://github.com/drimt/drimt-agent
 cp -r drimt-agent/skills/drimt-security-scan ~/.claude/skills/        # personal
 # or: cp -r drimt-agent/skills/drimt-security-scan <project>/.claude/skills/   # per project
 ```
@@ -98,7 +98,7 @@ jobs:
       - uses: actions/checkout@v6
       # Optional: add established scanners; drimt picks them up automatically.
       # - uses: aquasecurity/setup-trivy@<sha>
-      - uses: drimt/drimt-agent@main   # pin to a release tag or commit SHA once tagged
+      - uses: drimt/drimt-agent@v1
         with:
           fail-on: high
           install-scanners: checkov,semgrep   # optional
@@ -128,6 +128,18 @@ Notes:
 - To use this action from other repositories while this repo is private, enable *Settings → Actions → General → Access* for the organization.
 - SARIF results include `security-severity` and tags such as `owasp-2025-a02`, `owasp-llm-llm01`, `owasp-k8s-k01`, `external/cwe/cwe-798` and `mitre-attack-t1611`, so alerts can be filtered by framework in the Security tab.
 
+#### Versioning
+
+Releases follow [semantic versioning](https://semver.org/) and are listed in [CHANGELOG.md](CHANGELOG.md).
+
+| Reference | What you get |
+|---|---|
+| `drimt/drimt-agent@v1` | The latest `1.x.y` release. The `v1` tag moves forward with each backward-compatible release, so you get new rules and fixes without changing your workflow. |
+| `drimt/drimt-agent@v1.0.0` | Exactly that release. Release tags never move. |
+| `drimt/drimt-agent@<commit-sha>` | Exactly that commit. This is the most reproducible option and is what supply-chain policies (and drimt's own `GHA-UNPINNED-ACTION` rule) recommend: `uses: drimt/drimt-agent@<sha> # v1.0.0`. |
+
+New rules in a minor release can surface new findings and therefore fail a `fail-on` gate that passed before. Pin to an exact tag or SHA if you need fully repeatable results. Breaking changes to inputs, outputs, rule IDs or the report formats only ship in a new major version (`v2`).
+
 ### GitHub Copilot custom agent
 
 Copy [`.github/agents/drimt-security.agent.md`](.github/agents/drimt-security.agent.md) into the target repository's `.github/agents/` directory, or into `agents/` of your organization's `.github-private` repository to share it org-wide. Then pick **drimt-security** from the agent list when assigning an issue to Copilot or starting a Copilot agent task. The agent runs the scanner (cloning it into `/tmp` if the repository doesn't vendor `skills/drimt-security-scan`), verifies findings, reports them with framework mappings and applies fixes on request.
@@ -150,6 +162,8 @@ commands/scan.md               /drimt-security:scan command
 .github/agents/                Copilot custom agent
 action.yml                     reusable composite GitHub Action
 tests/                         unit + end-to-end tests with vulnerable and clean fixtures
+CHANGELOG.md                   release notes
+LICENSE                        proprietary license (copy in skills/drimt-security-scan/LICENSE.txt)
 ```
 
 ## Development
@@ -168,3 +182,9 @@ To add a rule, register it in `catalog.py` with its mappings and remediation, em
 - The bundled advisory set is intentionally small. Use `--osv` (on by default in the Action) or Trivy for complete dependency coverage.
 - Without the `helm` binary, Helm charts are rendered with a best-effort subset of Go templating (`.Values` lookups, `toYaml | nindent`, `default`).
 - Findings from external tools are deduplicated against built-in findings only when they hit the same line with the same CWE, so overlapping IaC checks from several tools can appear more than once.
+
+## License
+
+Copyright (c) 2026 Drimt. All rights reserved.
+
+This is proprietary commercial software. You may use it only under a separate written commercial agreement with Drimt. Redistribution or modification is not allowed without Drimt's written permission. The full terms are in [LICENSE](LICENSE), and a copy ships inside the skill folder as [`skills/drimt-security-scan/LICENSE.txt`](skills/drimt-security-scan/LICENSE.txt). The optional external scanners drimt can run (Trivy, Checkov, Semgrep, Gitleaks) and OSV.dev are separate products under their own licenses and terms.

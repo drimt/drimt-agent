@@ -1,6 +1,7 @@
 ---
 name: drimt-security-scan
 description: Detects security risk in infrastructure and code (Terraform, CloudFormation, Kubernetes, Helm, Dockerfiles, docker-compose, GitHub Actions, hardcoded secrets, vulnerable dependencies, application and LLM code) and maps every finding to OWASP Top 10 2021/2025, OWASP API Security Top 10, OWASP Top 10 for LLM Applications, OWASP Kubernetes Top 10, CIS Benchmarks, CWE and MITRE ATT&CK. Use when the user asks for a security review, risk assessment, vulnerability or misconfiguration scan, secrets scan, compliance/framework mapping, or wants to harden IaC, CI pipelines, containers or code.
+license: Proprietary (Drimt, all rights reserved). Use only under a commercial agreement; complete terms in LICENSE.txt.
 ---
 
 # Drimt security risk scan

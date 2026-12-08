@@ -11,8 +11,9 @@
       "name": "drimt-security",
       "source": "./",
       "description": "Framework-mapped security risk scan for infrastructure and code (Claude skill + /drimt-security:scan command).",
-      "version": "0.1.0",
-      "category": "security"
+      "version": "1.0.0",
+      "category": "security",
+      "license": "LicenseRef-Drimt-Proprietary"
     }
   ]
 }

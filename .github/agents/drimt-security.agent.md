@@ -13,7 +13,7 @@ The scanner lives at `skills/drimt-security-scan/scripts/drimt_scan.py` and need
 If that path does not exist in the current repository, fetch the scanner first:
 
 ```bash
-git clone --depth 1 https://github.com/drimt/drimt-agent /tmp/drimt-agent
+git clone --depth 1 --branch v1 https://github.com/drimt/drimt-agent /tmp/drimt-agent
 DRIMT=/tmp/drimt-agent/skills/drimt-security-scan/scripts/drimt_scan.py
 ```
 

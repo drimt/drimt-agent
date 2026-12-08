@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Drimt. All rights reserved.
+# Proprietary software: use only under a commercial agreement with Drimt. See LICENSE.
 name: Drimt Security Scan
 description: Framework-mapped security risk scan for IaC, containers, CI, secrets, dependencies and app/LLM code. Outputs SARIF for code scanning and a PR comment summary.
 author: Drimt

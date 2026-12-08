@@ -97,5 +97,28 @@ class ReportTest(unittest.TestCase):
         self.assertIn("No security findings", report.to_pr_comment(empty))
 
 
+class ReleaseMetadataTest(unittest.TestCase):
+    def read(self, *parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_versions_and_license_consistent(self):
+        from drimt import __version__
+
+        plugin = json.loads(self.read(".claude-plugin", "plugin.json"))
+        market = json.loads(self.read(".claude-plugin", "marketplace.json"))["plugins"][0]
+        self.assertEqual(plugin["version"], __version__)
+        self.assertEqual(market["version"], __version__)
+        self.assertEqual(plugin["license"], market["license"])
+        self.assertIn("## [%s]" % __version__, self.read("CHANGELOG.md"))
+        self.assertEqual(self.read("LICENSE"), self.read("skills", "drimt-security-scan", "LICENSE.txt"))
+        self.assertIn("license:", self.read("skills", "drimt-security-scan", "SKILL.md").split("---")[1])
+
+    def test_docs_reference_major_tag(self):
+        major = "v" + __import__("drimt").__version__.split(".")[0]
+        self.assertIn("uses: drimt/drimt-agent@%s" % major, self.read("README.md"))
+        self.assertIn("--branch %s" % major, self.read(".github", "agents", "drimt-security.agent.md"))
+
+
 if __name__ == "__main__":
     unittest.main()
