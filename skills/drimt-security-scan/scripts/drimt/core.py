@@ -39,6 +39,7 @@ class ScanContext:
             with open(ignore_path, encoding="utf-8", errors="replace") as fh:
                 self.excludes += [l.strip() for l in fh if l.strip() and not l.startswith("#")]
         self._cache: dict = {}
+        self.single_file = None
         self.files = self._walk()
         self.notes: list = []
 
@@ -60,6 +61,7 @@ class ScanContext:
             base = os.path.dirname(self.root)
             name = os.path.basename(self.root)
             self.root = base
+            self.single_file = name
             return [name]
         out = []
         for dirpath, dirnames, filenames in os.walk(self.root):

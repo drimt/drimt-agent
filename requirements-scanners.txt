@@ -1,0 +1,3 @@
+# Versions the action installs for the `install-scanners` input (applied as pip constraints).
+checkov==3.4.14
+semgrep==1.189.0

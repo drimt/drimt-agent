@@ -95,6 +95,19 @@ class NormalizerTest(unittest.TestCase):
             result = run_scan(VULN, Options(external="auto", scanners=["docker"]))
         self.assertTrue(any("kaput" in n for n in result["notes"]))
 
+    def test_single_file_target_scopes_external_tools(self):
+        seen = {}
+
+        def fake(ctx):
+            seen["target"] = external._target(ctx)
+            return [external._ext("trivy", "a", "a", "high", "Dockerfile", 1, "a"),
+                    external._ext("trivy", "b", "b", "high", "docker-compose.yml", 1, "b")]
+        with mock.patch.object(external, "selected_tools", return_value=["trivy"]), \
+                mock.patch.dict(external.RUNNERS, {"trivy": fake}):
+            result = run_scan(os.path.join(VULN, "docker", "Dockerfile"), Options(external="auto", scanners=["docker"]))
+        self.assertEqual(seen["target"], "Dockerfile")
+        self.assertEqual({f.file for f in result["findings"]}, {"Dockerfile"})
+
 
 class DependencyTest(unittest.TestCase):
     def test_version_compare(self):

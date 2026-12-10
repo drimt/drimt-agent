@@ -23,6 +23,7 @@ First release.
 - Claude Agent Skill `drimt-security-scan`, Claude Code plugin `drimt-security` with marketplace `drimt`, and the `/drimt-security:scan` command.
 - GitHub composite Action (`drimt/drimt-agent@v1`): SARIF upload, PR comment, job summary, report artifact and a `fail-on` severity gate (default `high`).
 - GitHub Copilot custom agent `drimt-security`.
+- Pinned dependencies: actions pinned to the commit SHAs of their latest releases (checkout v7.0.1, setup-python v7.1.0, codeql-action upload-sarif v4.39.6, upload-artifact v7.0.2); Checkov 3.4.14 and Semgrep 1.189.0 for `install-scanners`; pytest 9.2.0 and PyYAML 6.0.4 for tests. Dependabot keeps them current.
 - Proprietary commercial license (`LICENSE`).
 
 [1.0.0]: https://github.com/drimt/drimt-agent/releases/tag/v1.0.0

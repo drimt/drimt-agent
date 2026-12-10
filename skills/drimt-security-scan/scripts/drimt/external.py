@@ -177,13 +177,18 @@ def _run(cmd, ctx, ok_codes=(0, 1)):
     return proc.stdout
 
 
+def _target(ctx):
+    return ctx.single_file or "."
+
+
 def run_trivy(ctx):
-    out = _run(["trivy", "fs", "--quiet", "--format", "json", "--scanners", "vuln,misconfig,secret", "."], ctx)
+    out = _run(["trivy", "fs", "--quiet", "--format", "json", "--scanners", "vuln,misconfig,secret", _target(ctx)], ctx)
     return parse_trivy(ctx, json.loads(out or "{}"))
 
 
 def run_checkov(ctx):
-    out = _run(["checkov", "-d", ".", "-o", "json", "--quiet", "--compact", "--soft-fail"], ctx)
+    where = ["-f", ctx.single_file] if ctx.single_file else ["-d", "."]
+    out = _run(["checkov", *where, "-o", "json", "--quiet", "--compact", "--soft-fail"], ctx)
     return parse_checkov(ctx, json.loads(out or "{}"))
 
 
@@ -192,7 +197,7 @@ def run_semgrep(ctx):
     cmd = ["semgrep", "scan", "--json", "--quiet", "--metrics", "off"]
     for c in config.split(","):
         cmd += ["--config", c.strip()]
-    out = _run(cmd + ["."], ctx)
+    out = _run(cmd + [_target(ctx)], ctx)
     return parse_semgrep(ctx, json.loads(out or "{}"))
 
 
@@ -200,9 +205,9 @@ def run_gitleaks(ctx):
     with tempfile.TemporaryDirectory() as td:
         report = os.path.join(td, "gitleaks.json")
         try:
-            _run(["gitleaks", "dir", ".", "--report-format", "json", "--report-path", report, "--no-banner", "--exit-code", "0"], ctx)
+            _run(["gitleaks", "dir", _target(ctx), "--report-format", "json", "--report-path", report, "--no-banner", "--exit-code", "0"], ctx)
         except RuntimeError:
-            _run(["gitleaks", "detect", "--no-git", "--source", ".", "--report-format", "json", "--report-path", report, "--exit-code", "0"], ctx)
+            _run(["gitleaks", "detect", "--no-git", "--source", _target(ctx), "--report-format", "json", "--report-path", report, "--exit-code", "0"], ctx)
         with open(report, encoding="utf-8") as fh:
             return parse_gitleaks(ctx, json.load(fh))
 
@@ -228,7 +233,8 @@ def run_all(ctx) -> tuple:
             ctx.notes.append(f"external scanner `{t}` requested but not installed")
     for tool in tools:
         try:
-            res = [f for f in RUNNERS[tool](ctx) if f.file and not ctx._excluded(f.file)]
+            res = [f for f in RUNNERS[tool](ctx) if f.file and not ctx._excluded(f.file)
+                   and (ctx.single_file is None or f.file == ctx.single_file)]
             findings.extend(res)
             ran.append(tool)
         except Exception as exc:

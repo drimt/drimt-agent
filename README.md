@@ -95,7 +95,7 @@ jobs:
   drimt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       # Optional: add established scanners; drimt picks them up automatically.
       # - uses: aquasecurity/setup-trivy@<sha>
       - uses: drimt/drimt-agent@v1
@@ -110,7 +110,7 @@ jobs:
 | `fail-on` | `high` | Fail the job at/above this severity (`none` to never fail) |
 | `min-severity` | `low` | Drop findings below this severity |
 | `external-scanners` | `auto` | `auto`, `none`, or a list such as `trivy,semgrep` |
-| `install-scanners` | `""` | pip-install `checkov` and/or `semgrep` first |
+| `install-scanners` | `""` | pip-install `checkov` and/or `semgrep` first, at the versions pinned in [`requirements-scanners.txt`](requirements-scanners.txt) |
 | `osv` | `true` | Use OSV.dev for dependency vulnerabilities |
 | `exclude` | `""` | Globs to exclude (newline- or comma-separated) |
 | `upload-sarif` | `true` | Upload to GitHub code scanning |
@@ -123,6 +123,7 @@ Outputs: `total`, `critical`, `high`, `medium`, `low`, `sarif-file`, `json-file`
 
 Notes:
 
+- Checkov and Semgrep bring their own pinned dependencies. As of Checkov 3.4.14 and Semgrep 1.189.0 (the latest releases), pip-audit reports two high-severity advisories that can't be fixed from here. One is CVE-2024-23342 in `ecdsa`, a Checkov dependency: a Minerva timing side channel with no upstream fix. The other is CVE-2026-115563 in `mcp`, which Semgrep pins to 1.29.0 (fixed in 1.30.0) and which affects only its MCP server and OAuth client. A scan exercises neither code path. Both are only installed when you opt in with `install-scanners`.
 - Code scanning on private repositories requires GitHub Advanced Security (GitHub Code Security). If it isn't available, the SARIF upload step is allowed to fail and the PR comment, job summary and artifact still work. Set `upload-sarif: false` to skip it.
 - On PRs from forks the token is read-only, so the comment is skipped with a log message.
 - To use this action from other repositories while this repo is private, enable *Settings → Actions → General → Access* for the organization.
@@ -163,12 +164,16 @@ commands/scan.md               /drimt-security:scan command
 action.yml                     reusable composite GitHub Action
 tests/                         unit + end-to-end tests with vulnerable and clean fixtures
 CHANGELOG.md                   release notes
+requirements-dev.txt           pinned test dependencies (pytest, PyYAML)
+requirements-scanners.txt      pinned Checkov/Semgrep versions for `install-scanners`
+.github/dependabot.yml         weekly updates for actions and pinned Python packages
 LICENSE                        proprietary license (copy in skills/drimt-security-scan/LICENSE.txt)
 ```
 
 ## Development
 
 ```bash
+python3 -m pip install -c requirements-dev.txt pytest pyyaml
 python3 -m pytest -q tests                      # or: python3 -m unittest discover -s tests -t .
 DRIMT_PURE_YAML=1 python3 -m pytest -q tests    # force the built-in YAML parser even if PyYAML is installed
 python3 skills/drimt-security-scan/scripts/drimt_scan.py rules > skills/drimt-security-scan/references/rules.md

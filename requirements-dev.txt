@@ -1,0 +1,4 @@
+# Test-only dependencies; the scanner itself needs only the Python standard library.
+# Used as a constraints file (pip install -c requirements-dev.txt <pkg>) so CI can install PyYAML only for the PyYAML test legs.
+pytest==9.2.0
+pyyaml==6.0.4
