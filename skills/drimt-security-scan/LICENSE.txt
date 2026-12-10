@@ -1,0 +1,39 @@
+Drimt Proprietary Software License
+
+Copyright (c) 2026 Drimt. All rights reserved.
+
+This software, including its source code, rule catalog, documentation, data
+files, Claude skill and plugin, GitHub Action and agent definitions (the
+"Software"), is proprietary to Drimt and is protected by copyright and other
+intellectual property laws.
+
+1. No license is granted except under a separate written commercial agreement
+   with Drimt (the "Agreement"). You may install, run and use the Software only
+   as expressly permitted by, and for the term of, a valid Agreement.
+
+2. Without Drimt's prior written permission you may not:
+   (a) copy, redistribute, publish, sublicense, sell, rent, lease or otherwise
+       make the Software available to any third party;
+   (b) modify, adapt, translate or create derivative works of the Software;
+   (c) remove or alter any copyright, license or proprietary notices.
+
+3. Third-party tools that the Software can invoke when they are separately
+   installed (for example Trivy, Checkov, Semgrep and Gitleaks) and third-party
+   data sources it can query (for example OSV.dev) are not part of the Software
+   and remain subject to their own licenses and terms.
+
+4. All rights not expressly granted under an Agreement are reserved by Drimt.
+   Any use of the Software outside the scope of an Agreement terminates any
+   rights you may have had to use it.
+
+5. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT AS EXPRESSLY
+   STATED IN AN AGREEMENT. A SECURITY SCAN DOES NOT GUARANTEE THE ABSENCE OF
+   VULNERABILITIES. TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL
+   DRIMT BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM OR IN
+   CONNECTION WITH THE SOFTWARE OR ITS USE, EXCEPT AS EXPRESSLY STATED IN AN
+   AGREEMENT. IF AN AGREEMENT CONFLICTS WITH THIS NOTICE, THE AGREEMENT
+   GOVERNS.
+
+For licensing inquiries, contact Drimt.

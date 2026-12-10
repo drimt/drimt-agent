@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (py${{ matrix.python }}, ${{ matrix.yaml }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        yaml: [builtin-parser, pyyaml]
+        python: ["3.10", "3.13"]
+        include:
+          - python: "3.10"
+            os: ubuntu-24.04
+          - python: "3.13"
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install test deps
+        env:
+          YAML_MODE: ${{ matrix.yaml }}
+        run: |
+          python -m pip install --quiet -c requirements-dev.txt pytest
+          if [ "$YAML_MODE" = "pyyaml" ]; then python -m pip install --quiet -c requirements-dev.txt pyyaml; fi
+      - name: Run tests
+        env:
+          DRIMT_PURE_YAML: ${{ matrix.yaml == 'builtin-parser' && '1' || '' }}
+        run: python -m pytest -q tests
+
+  self-scan:
+    name: drimt action on this repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Scan repository with the local action
+        id: drimt
+        uses: ./
+        with:
+          path: .
+          fail-on: high
+          upload-sarif: "false"
+          comment-on-pr: "true"
+          sarif-category: drimt-self
+
+  fixture-demo:
+    name: drimt action on vulnerable fixtures
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Materialize fixture manifests
+        run: python3 tests/fixturetree.py tests/fixtures/vulnerable "$RUNNER_TEMP/vulnerable"
+      - name: Scan intentionally vulnerable fixtures
+        id: drimt
+        uses: ./
+        with:
+          path: ${{ runner.temp }}/vulnerable
+          fail-on: none
+          osv: "false"
+          upload-sarif: "false"
+          comment-on-pr: "false"
+          sarif-category: drimt-fixtures
+      - name: Assert findings were produced
+        env:
+          CRITICAL: ${{ steps.drimt.outputs.critical }}
+          SARIF: ${{ steps.drimt.outputs.sarif-file }}
+        run: |
+          test "$CRITICAL" -gt 0
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['version']=='2.1.0' and d['runs'][0]['results']" "$SARIF"

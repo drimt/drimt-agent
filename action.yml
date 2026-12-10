@@ -1,0 +1,185 @@
+# Copyright (c) 2026 Drimt. All rights reserved.
+# Proprietary software: use only under a commercial agreement with Drimt. See LICENSE.
+name: Drimt Security Scan
+description: Framework-mapped security risk scan for IaC, containers, CI, secrets, dependencies and app/LLM code. Outputs SARIF for code scanning and a PR comment summary.
+author: Drimt
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  path:
+    description: Directory or file to scan.
+    default: "."
+  fail-on:
+    description: Fail the step when findings at or above this severity exist (critical, high, medium, low, info, none).
+    default: high
+  min-severity:
+    description: Drop findings below this severity from all reports.
+    default: low
+  external-scanners:
+    description: "auto (use installed Trivy/Checkov/Semgrep/Gitleaks), none, or a comma list such as trivy,semgrep."
+    default: auto
+  install-scanners:
+    description: "Comma list of pip-installable scanners to install first (checkov, semgrep). Install Trivy/Gitleaks with their own setup actions."
+    default: ""
+  osv:
+    description: Query OSV.dev for full dependency vulnerability coverage.
+    default: "true"
+  exclude:
+    description: Newline- or comma-separated globs to exclude (a .drimtignore file in the scanned path is also honored).
+    default: ""
+  output-dir:
+    description: Directory for drimt-report.{md,json,sarif}.
+    default: drimt-report
+  upload-sarif:
+    description: Upload SARIF to GitHub code scanning (needs security-events write; private repos need GitHub Advanced Security / Code Security).
+    default: "true"
+  sarif-category:
+    description: Code scanning category, to separate multiple drimt runs.
+    default: drimt
+  comment-on-pr:
+    description: Create or update a sticky summary comment on pull requests (needs pull-requests write).
+    default: "true"
+  upload-artifact:
+    description: Upload the report directory as a workflow artifact.
+    default: "true"
+  job-summary:
+    description: Write the Markdown report to the job summary.
+    default: "true"
+  github-token:
+    description: Token used for the PR comment.
+    default: ${{ github.token }}
+
+outputs:
+  total:
+    description: Total findings.
+    value: ${{ steps.scan.outputs.total }}
+  critical:
+    description: Critical findings.
+    value: ${{ steps.scan.outputs.critical }}
+  high:
+    description: High findings.
+    value: ${{ steps.scan.outputs.high }}
+  medium:
+    description: Medium findings.
+    value: ${{ steps.scan.outputs.medium }}
+  low:
+    description: Low findings.
+    value: ${{ steps.scan.outputs.low }}
+  sarif-file:
+    description: Path to the SARIF report.
+    value: ${{ steps.scan.outputs.sarif-file }}
+  json-file:
+    description: Path to the JSON report.
+    value: ${{ steps.scan.outputs.json-file }}
+  markdown-file:
+    description: Path to the Markdown report.
+    value: ${{ steps.scan.outputs.markdown-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install optional scanners
+      if: inputs.install-scanners != ''
+      shell: bash
+      env:
+        INSTALL: ${{ inputs.install-scanners }}
+      run: |
+        pkgs=()
+        IFS=',' read -ra wanted <<< "$INSTALL"
+        for t in "${wanted[@]}"; do
+          t="$(echo "$t" | xargs)"
+          case "$t" in
+            checkov|semgrep) pkgs+=("$t") ;;
+            "") ;;
+            *) echo "::warning::drimt cannot pip-install '$t'; install it with its own setup action" ;;
+          esac
+        done
+        if [ ${#pkgs[@]} -gt 0 ]; then
+          python3 -m pip install --quiet --disable-pip-version-check \
+            -c "$GITHUB_ACTION_PATH/requirements-scanners.txt" "${pkgs[@]}"
+        fi
+
+    - name: Run drimt scan
+      id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        OUT_DIR: ${{ inputs.output-dir }}
+        MIN_SEVERITY: ${{ inputs.min-severity }}
+        EXTERNAL: ${{ inputs.external-scanners }}
+        OSV: ${{ inputs.osv }}
+        EXCLUDE: ${{ inputs.exclude }}
+      run: |
+        PY="$(command -v python3 || command -v python)"
+        args=(scan "$SCAN_PATH" --out-dir "$OUT_DIR" --format md,json,sarif,pr
+              --min-severity "$MIN_SEVERITY" --external "$EXTERNAL" --fail-on none --github-output)
+        if [ "$OSV" = "true" ]; then args+=(--osv); fi
+        while IFS= read -r ex; do
+          ex="$(echo "$ex" | xargs)"
+          if [ -n "$ex" ]; then args+=(--exclude "$ex"); fi
+        done < <(printf '%s\n' "$EXCLUDE" | tr ',' '\n')
+        "$PY" "$GITHUB_ACTION_PATH/skills/drimt-security-scan/scripts/drimt_scan.py" "${args[@]}"
+
+    - name: Write job summary
+      if: inputs.job-summary == 'true'
+      shell: bash
+      env:
+        MD: ${{ steps.scan.outputs.markdown-file }}
+      run: |
+        # Step summaries are capped at 1 MiB.
+        head -c 900000 "$MD" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload SARIF to code scanning
+      if: inputs.upload-sarif == 'true'
+      continue-on-error: true
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: ${{ inputs.sarif-category }}
+
+    - name: Comment on pull request
+      if: inputs.comment-on-pr == 'true' && github.event.pull_request.number
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        REPORT: ${{ steps.scan.outputs.json-file }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        DETAILS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        PY="$(command -v python3 || command -v python)"
+        "$PY" "$GITHUB_ACTION_PATH/skills/drimt-security-scan/scripts/drimt_scan.py" pr-comment \
+          --report "$REPORT" --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --details-url "$DETAILS_URL"
+
+    - name: Upload report artifact
+      if: inputs.upload-artifact == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: drimt-report-${{ inputs.sarif-category }}
+        path: ${{ inputs.output-dir }}
+        if-no-files-found: ignore
+
+    - name: Enforce fail-on threshold
+      if: inputs.fail-on != 'none'
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        C: ${{ steps.scan.outputs.critical }}
+        H: ${{ steps.scan.outputs.high }}
+        M: ${{ steps.scan.outputs.medium }}
+        L: ${{ steps.scan.outputs.low }}
+        I: ${{ steps.scan.outputs.info }}
+      run: |
+        case "$FAIL_ON" in
+          critical) n=$((C)) ;;
+          high) n=$((C + H)) ;;
+          medium) n=$((C + H + M)) ;;
+          low) n=$((C + H + M + L)) ;;
+          info) n=$((C + H + M + L + I)) ;;
+          *) echo "::error::invalid fail-on '$FAIL_ON'"; exit 2 ;;
+        esac
+        if [ "$n" -gt 0 ]; then
+          echo "::error::drimt found $n finding(s) at or above '$FAIL_ON'"
+          exit 1
+        fi

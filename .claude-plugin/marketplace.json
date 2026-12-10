@@ -1,0 +1,19 @@
+{
+  "name": "drimt",
+  "owner": {
+    "name": "Drimt"
+  },
+  "metadata": {
+    "description": "Drimt security agents for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "drimt-security",
+      "source": "./",
+      "description": "Framework-mapped security risk scan for infrastructure and code (Claude skill + /drimt-security:scan command).",
+      "version": "1.0.0",
+      "category": "security",
+      "license": "LicenseRef-Drimt-Proprietary"
+    }
+  ]
+}

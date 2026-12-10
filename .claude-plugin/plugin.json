@@ -1,0 +1,23 @@
+{
+  "name": "drimt-security",
+  "version": "1.0.0",
+  "description": "Security risk scanner for infrastructure and code (IaC, Kubernetes/Helm, containers, GitHub Actions, secrets, dependencies, app and LLM code) with findings mapped to OWASP Top 10 2021/2025, OWASP API/LLM/Kubernetes Top 10, CIS Benchmarks, CWE and MITRE ATT&CK.",
+  "author": {
+    "name": "Drimt"
+  },
+  "homepage": "https://github.com/drimt/drimt-agent",
+  "repository": "https://github.com/drimt/drimt-agent",
+  "license": "LicenseRef-Drimt-Proprietary",
+  "keywords": [
+    "security",
+    "sast",
+    "iac",
+    "kubernetes",
+    "terraform",
+    "owasp",
+    "cis",
+    "sarif",
+    "secrets",
+    "llm"
+  ]
+}

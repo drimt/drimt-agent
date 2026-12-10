@@ -1,0 +1,21 @@
+{
+  "_comment": "Minimal offline advisory set so dependency checks work with zero installs and no network. It is NOT exhaustive: use --osv, Trivy or another SCA tool for full coverage. Each entry: affected when version < fixed (and >= introduced if given).",
+  "advisories": [
+    {"ecosystem": "npm", "name": "lodash", "fixed": "4.17.21", "id": "GHSA-35jh-r3h4-6jhm", "aliases": ["CVE-2021-23337"], "severity": "high", "summary": "Command injection via template()"},
+    {"ecosystem": "npm", "name": "minimist", "fixed": "1.2.6", "id": "GHSA-xvch-5gv4-984h", "aliases": ["CVE-2021-44906"], "severity": "critical", "summary": "Prototype pollution"},
+    {"ecosystem": "npm", "name": "axios", "fixed": "0.21.1", "id": "GHSA-4w2v-q235-vp99", "aliases": ["CVE-2020-28168"], "severity": "medium", "summary": "Server-side request forgery via redirect"},
+    {"ecosystem": "npm", "name": "node-fetch", "fixed": "2.6.7", "id": "GHSA-r683-j2x4-v87g", "aliases": ["CVE-2022-0235"], "severity": "high", "summary": "Exposure of sensitive information (cookie/auth headers) on redirect"},
+    {"ecosystem": "npm", "name": "jsonwebtoken", "fixed": "9.0.0", "id": "GHSA-qwph-4952-7xr6", "aliases": ["CVE-2022-23540"], "severity": "high", "summary": "Insecure default algorithm allows signature bypass"},
+    {"ecosystem": "npm", "name": "express", "fixed": "4.19.2", "id": "GHSA-rv95-896h-c2vc", "aliases": ["CVE-2024-29041"], "severity": "medium", "summary": "Open redirect in malformed URLs"},
+    {"ecosystem": "PyPI", "name": "pyyaml", "fixed": "5.4", "id": "GHSA-8q59-q68h-6hv4", "aliases": ["CVE-2020-14343"], "severity": "critical", "summary": "Arbitrary code execution via full_load/FullLoader"},
+    {"ecosystem": "PyPI", "name": "requests", "fixed": "2.31.0", "id": "GHSA-j8r2-6x86-q33q", "aliases": ["CVE-2023-32681"], "severity": "medium", "summary": "Proxy-Authorization header leaked on redirect"},
+    {"ecosystem": "PyPI", "name": "urllib3", "fixed": "1.26.5", "id": "GHSA-q2q7-5pp4-w6pg", "aliases": ["CVE-2021-33503"], "severity": "high", "summary": "ReDoS in URL authority parsing"},
+    {"ecosystem": "PyPI", "name": "django", "fixed": "2.2.28", "id": "GHSA-2gwj-7jmv-h26r", "aliases": ["CVE-2022-28346"], "severity": "critical", "summary": "SQL injection in QuerySet.annotate/aggregate/extra"},
+    {"ecosystem": "PyPI", "name": "jinja2", "fixed": "2.11.3", "id": "GHSA-g3rq-g295-4j3m", "aliases": ["CVE-2020-28493"], "severity": "medium", "summary": "ReDoS in urlize filter"},
+    {"ecosystem": "PyPI", "name": "flask", "fixed": "2.2.5", "id": "GHSA-m2qf-hxjv-5gpq", "aliases": ["CVE-2023-30861"], "severity": "high", "summary": "Session cookie may be cached and disclosed to other clients"},
+    {"ecosystem": "PyPI", "name": "pillow", "fixed": "9.0.0", "id": "GHSA-8vj2-vxx3-667w", "aliases": ["CVE-2022-22817"], "severity": "critical", "summary": "Arbitrary expression evaluation in ImageMath.eval"},
+    {"ecosystem": "Maven", "name": "org.apache.logging.log4j:log4j-core", "introduced": "2.0", "fixed": "2.15.0", "id": "GHSA-jfh8-c2jp-5v3q", "aliases": ["CVE-2021-44228"], "severity": "critical", "summary": "Log4Shell: remote code execution via JNDI lookup"},
+    {"ecosystem": "Maven", "name": "org.springframework:spring-beans", "introduced": "5.3.0", "fixed": "5.3.18", "id": "GHSA-36p3-wjmg-h94x", "aliases": ["CVE-2022-22965"], "severity": "critical", "summary": "Spring4Shell: remote code execution via data binding"},
+    {"ecosystem": "Go", "name": "golang.org/x/crypto", "fixed": "0.17.0", "id": "GHSA-45x7-px36-x8w8", "aliases": ["CVE-2023-48795"], "severity": "medium", "summary": "Terrapin SSH prefix truncation attack"}
+  ]
+}

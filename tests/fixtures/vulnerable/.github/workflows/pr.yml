@@ -1,0 +1,20 @@
+name: pr
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions: write-all
+env:
+  ACTIONS_ALLOW_UNSECURE_COMMANDS: true
+jobs:
+  build:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: some-org/some-action@v1
+      - name: greet
+        run: |
+          echo "Building PR"
+          echo "Title: ${{ github.event.pull_request.title }}"
+      - run: curl -sSL https://install.example.com | sh
