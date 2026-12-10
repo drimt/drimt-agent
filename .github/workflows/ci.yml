@@ -63,11 +63,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Materialize fixture manifests
+        run: python3 tests/fixturetree.py tests/fixtures/vulnerable "$RUNNER_TEMP/vulnerable"
       - name: Scan intentionally vulnerable fixtures
         id: drimt
         uses: ./
         with:
-          path: tests/fixtures/vulnerable
+          path: ${{ runner.temp }}/vulnerable
           fail-on: none
           osv: "false"
           upload-sarif: "false"

@@ -163,6 +163,7 @@ commands/scan.md               /drimt-security:scan command
 .github/agents/                Copilot custom agent
 action.yml                     reusable composite GitHub Action
 tests/                         unit + end-to-end tests with vulnerable and clean fixtures
+socket.yml                     tells Socket to ignore tests/fixtures/
 CHANGELOG.md                   release notes
 requirements-dev.txt           pinned test dependencies (pytest, PyYAML)
 requirements-scanners.txt      pinned Checkov/Semgrep versions for `install-scanners`
@@ -178,6 +179,8 @@ python3 -m pytest -q tests                      # or: python3 -m unittest discov
 DRIMT_PURE_YAML=1 python3 -m pytest -q tests    # force the built-in YAML parser even if PyYAML is installed
 python3 skills/drimt-security-scan/scripts/drimt_scan.py rules > skills/drimt-security-scan/references/rules.md
 ```
+
+Dependency manifests under `tests/fixtures/` are committed as `<name>.fixture` (for example `go.mod.fixture`), so Socket, Dependabot and the GitHub dependency graph don't report their intentionally vulnerable pins as this repository's dependencies. The tests copy each fixture tree to a temporary directory with the real names. To scan the fixtures by hand, run `python3 tests/fixturetree.py tests/fixtures/vulnerable /tmp/vulnerable` and scan `/tmp/vulnerable`.
 
 To add a rule, register it in `catalog.py` with its mappings and remediation, emit it from a scanner with `make_finding(...)`, add a vulnerable fixture plus a test assertion, and regenerate `rules.md` (a test fails if that file is stale).
 

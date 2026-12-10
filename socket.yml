@@ -1,0 +1,5 @@
+version: 2
+
+# Intentionally vulnerable test fixtures, not dependencies of this project.
+projectIgnorePaths:
+  - "tests/fixtures/"

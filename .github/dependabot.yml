@@ -11,6 +11,8 @@ updates:
         patterns: ["*"]
   - package-ecosystem: pip
     directory: /
+    exclude-paths:
+      - "tests/fixtures/**"
     schedule:
       interval: weekly
     cooldown:

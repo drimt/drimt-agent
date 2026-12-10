@@ -164,6 +164,15 @@ class DynamicSecretsTest(unittest.TestCase):
         hits = [f for f in run_scan(self.dir, Options(external="none"))["findings"] if f.rule_id == "GHA-UNPINNED-ACTION"]
         self.assertEqual([f.line for f in hits], [9])
 
+    def test_committed_fixtures_have_no_manifest_names(self):
+        from tests import FIXTURES
+        from drimt.scanners.dependencies import collect_packages
+        from drimt.core import ScanContext
+        ctx = ScanContext(FIXTURES, Options(external="none"))
+        self.assertEqual(collect_packages(ctx), ([], []),
+                         "store fixture manifests as <name>.fixture so supply-chain tools ignore them")
+        self.assertTrue(os.path.isfile(os.path.join(VULN, "deps", "go.mod")))
+
     def test_single_file_target(self):
         self.write("Dockerfile", "FROM ubuntu\n")
         result = run_scan(os.path.join(self.dir, "Dockerfile"), Options(external="none"))
