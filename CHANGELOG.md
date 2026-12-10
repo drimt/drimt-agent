@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Use `drimt/drimt-agent@v1` for the latest 1.x release, or pin `@v1.0.0` or a commit SHA.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-10
 
 First release.
 
