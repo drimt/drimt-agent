@@ -1,4 +1,4 @@
-# drimt-agent
+# Drimt Agent
 
 An installable security agent that detects risk in infrastructure and code and maps every finding to recognized risk frameworks. It ships two ways from one rule set:
 
